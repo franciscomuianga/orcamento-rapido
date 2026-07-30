@@ -428,8 +428,8 @@
 
 <script>
 // ============ CONFIG ============
-// Link de cobrança do Binance Pay (ou outro). Cole aqui assim que criares.
-const BINANCE_PAY_LINK = "COLE_AQUI_SEU_LINK_BINANCE_PAY";
+// Link de checkout do produto na Tutora.
+const TUTORA_LINK = "https://pay.tutora.co.mz/87a7c406e8c14e3eb1de145";
 
 // Supabase — usado só pra checar se um e-mail tem licença Pro ativa (30 dias).
 const SUPABASE_URL = "https://eetaetbljimkxnzmjjip.supabase.co";
@@ -457,7 +457,7 @@ const I18N = {
     lblPagamento:"Forma de pagamento", phPagamento:"Ex: 50% no início, 50% na entrega",
     lblObs:"Observações (opcional)",
     btnFree:"Baixar PDF grátis (com marca d'água)",
-    btnUnlock:"Ativar Pro 30 dias — R$ 1",
+    btnUnlock:"Ativar Pro 30 dias",
     proHint:"Pro remove a marca d'água e vale por 30 dias em qualquer aparelho.",
     lblLicenseEmail:"Já pagaste? Confirma com o teu e-mail",
     phLicenseEmail:"seu@email.com",
@@ -495,7 +495,7 @@ const I18N = {
     lblPagamento:"Payment terms", phPagamento:"E.g. 50% upfront, 50% on delivery",
     lblObs:"Notes (optional)",
     btnFree:"Download free PDF (watermarked)",
-    btnUnlock:"Activate Pro 30 days — $1",
+    btnUnlock:"Activate Pro 30 days",
     proHint:"Pro removes the watermark and lasts 30 days on any device.",
     lblLicenseEmail:"Already paid? Confirm with your email",
     phLicenseEmail:"you@email.com",
@@ -532,7 +532,7 @@ const I18N = {
     lblPagamento:"Forma de pago", phPagamento:"Ej: 50% al inicio, 50% al finalizar",
     lblObs:"Notas (opcional)",
     btnFree:"Descargar PDF gratis (con marca de agua)",
-    btnUnlock:"Activar Pro 30 días — 1€",
+    btnUnlock:"Activar Pro 30 días",
     proHint:"Pro elimina la marca de agua y dura 30 días en cualquier dispositivo.",
     lblLicenseEmail:"¿Ya pagaste? Confirma con tu correo",
     phLicenseEmail:"tu@email.com",
@@ -824,11 +824,7 @@ $("checkLicense").addEventListener("click", ()=>{
 });
 
 $("unlockBtn").addEventListener("click", ()=>{
-  if (!BINANCE_PAY_LINK || BINANCE_PAY_LINK.indexOf("COLE_AQUI") === 0){
-    alert(t("stripeAlert"));
-    return;
-  }
-  window.location.href = BINANCE_PAY_LINK;
+  window.location.href = TUTORA_LINK;
 });
 
 // on load: if we already know the user's email from a previous check, re-verify silently
