@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orçamento Rápido — orçamentos profissionais em PDF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0A1A;
+    --bg2:#12122C;
+    --violet:#8B5CF6;
+    --cyan:#2DD4BF;
+    --coral:#FF6B5B;
+    --text-light:#E7E5F5;
+    --muted:#9490B8;
+    --paper:#FCFBFF;
+    --paper-text:#241F3D;
+    --paper-muted:#736C93;
+    --line:#E4E0F5;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text-light);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:-20%;
+    z-index:0;
+    background:
+      radial-gradient(38% 30% at 12% 15%, rgba(139,92,246,.35), transparent 70%),
+      radial-gradient(30% 26% at 88% 12%, rgba(45,212,191,.22), transparent 70%),
+      radial-gradient(34% 30% at 75% 85%, rgba(255,107,91,.16), transparent 70%);
+    filter:blur(40px);
+    animation:drift 24s ease-in-out infinite alternate;
+  }
+  @keyframes drift{
+    0%{transform:translate(0,0) scale(1);}
+    100%{transform:translate(-2%,3%) scale(1.06);}
+  }
+  @media (prefers-reduced-motion:reduce){ body::before{animation:none;} }
+
+  header{
+    position:relative; z-index:2;
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:14px;
+    padding:20px 28px;
+  }
+  .brand{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:19px;
+    background:linear-gradient(90deg,var(--violet),var(--cyan));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    letter-spacing:-.01em;
+  }
+  .controls{display:flex; gap:8px;}
+  .pillgroup{
+    display:flex; background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:999px; padding:3px; gap:2px;
+    backdrop-filter:blur(10px);
+  }
+  .pillgroup button{
+    background:none; border:0; color:var(--muted);
+    font-family:'Inter',sans-serif; font-size:12px; font-weight:600;
+    padding:6px 12px; border-radius:999px; cursor:pointer;
+  }
+  .pillgroup button.active{
+    background:linear-gradient(90deg,var(--violet),var(--cyan));
+    color:#0A0A1A;
+  }
+
+  .hero{
+    position:relative; z-index:2;
+    padding:6px 28px 30px; max-width:620px;
+  }
+  .hero h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600; font-size:clamp(26px,4vw,38px);
+    line-height:1.12; margin:0 0 10px; letter-spacing:-.01em;
+  }
+  .hero p{color:var(--muted); font-size:15px; line-height:1.55; margin:0;}
+
+  main{
+    position:relative; z-index:2;
+    padding:10px 28px 90px;
+    display:grid;
+    grid-template-columns:minmax(300px,430px) minmax(320px,480px);
+    gap:28px; align-items:start; justify-content:center;
+  }
+  @media (max-width:880px){
+    main{grid-template-columns:1fr; padding:6px 16px 70px;}
+  }
+
+  /* ---- CONTROL DECK (form) ---- */
+  .deck{
+    background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:18px;
+    padding:22px;
+    backdrop-filter:blur(16px);
+  }
+  .deck h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:13px; font-weight:600;
+    text-transform:uppercase; letter-spacing:.07em;
+    color:var(--cyan);
+    margin:0 0 12px;
+  }
+  fieldset{border:0; padding:0; margin:0 0 22px;}
+  .row{display:flex; gap:10px;}
+  .field{flex:1; display:flex; flex-direction:column; gap:5px; margin-bottom:10px;}
+  .field label{font-size:12px; color:var(--muted);}
+  input, textarea, select{
+    font-family:'Inter',sans-serif; font-size:14px;
+    padding:10px 12px; border-radius:9px;
+    border:1px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.04);
+    color:var(--text-light);
+    width:100%;
+  }
+  select{ background-color:rgba(255,255,255,.04); }
+  select option{ background:#12122C; color:var(--text-light); }
+  input[type="file"]{ padding:8px; font-size:12px; }
+  input::placeholder, textarea::placeholder{color:#5C577A;}
+  input:focus, textarea:focus, button:focus-visible{
+    outline:2px solid var(--cyan); outline-offset:1px;
+    border-color:var(--cyan);
+  }
+  textarea{resize:vertical; min-height:56px;}
+
+  .item-row{
+    display:grid; grid-template-columns:1fr 56px 92px 30px;
+    gap:8px; margin-bottom:8px; align-items:end;
+  }
+  .item-row label{font-size:11px; color:var(--muted);}
+  .item-row .rm{
+    background:none; border:1px solid rgba(255,255,255,.12);
+    border-radius:8px; color:var(--muted); height:37px; cursor:pointer;
+  }
+  .item-row .rm:hover{border-color:var(--coral); color:var(--coral);}
+
+  .add-item{
+    background:none; border:1px dashed rgba(255,255,255,.2);
+    color:var(--cyan); font-size:13px; font-weight:600;
+    padding:9px 12px; border-radius:9px; cursor:pointer; width:100%;
+  }
+  .add-item:hover{border-color:var(--cyan);}
+
+  .actions{display:flex; flex-direction:column; gap:10px; padding-top:6px;}
+  .btn{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:14px;
+    padding:14px 16px; border-radius:10px; border:0; cursor:pointer;
+    text-align:center; transition:transform .12s ease, opacity .12s ease;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn-primary{background:linear-gradient(90deg,var(--violet),var(--cyan)); color:#0A0A1A;}
+  .btn-stamp{background:var(--coral); color:#fff;}
+  .btn-unlocked{background:var(--cyan); color:#0A0A1A; cursor:default;}
+  .btn[disabled]{opacity:.55; cursor:not-allowed;}
+  .hint{font-size:12px; color:var(--muted); text-align:center; margin:0;}
+  .hint.ok{color:var(--cyan);}
+
+  /* ---- DOCUMENT PREVIEW ---- */
+  .doc-wrap{position:sticky; top:20px;}
+  .doc-frame{
+    padding:2px; border-radius:16px;
+    background:linear-gradient(135deg, rgba(139,92,246,.5), rgba(45,212,191,.5));
+    box-shadow:0 0 0 rgba(45,212,191,0);
+    transition:box-shadow .4s ease;
+  }
+  .doc-frame.ready{ box-shadow:0 0 55px -8px rgba(45,212,191,.45); }
+  .doc{
+    background:var(--paper); color:var(--paper-text);
+    border-radius:14px; padding:38px 34px;
+    position:relative; overflow:hidden; font-size:13px;
+    aspect-ratio:1/1.35;
+  }
+  .doc-head{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    border-bottom:2px solid var(--paper-text);
+    padding-bottom:14px; margin-bottom:18px;
+  }
+  .doc-head .from-name{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:18px;}
+  .doc-head .from-contact{font-size:11px; color:var(--paper-muted); margin-top:2px;}
+  .doc-head .meta{text-align:right; font-size:11px; color:var(--paper-muted);}
+  .doc-head .meta .num{font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--paper-text); font-weight:600;}
+  .doc-to{font-size:11px; color:var(--paper-muted); margin-bottom:18px;}
+  .doc-to .to-name{font-size:14px; color:var(--paper-text); font-weight:600;}
+  table{width:100%; border-collapse:collapse; margin-bottom:10px;}
+  th{text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:var(--paper-muted); border-bottom:1px solid var(--line); padding:0 0 6px;}
+  th.num, td.num{text-align:right;}
+  td{padding:8px 0; border-bottom:1px solid #F1EEFB; font-size:12.5px;}
+  td.num{font-family:'JetBrains Mono',monospace;}
+  .totals{display:flex; flex-direction:column; align-items:flex-end; margin-bottom:20px;}
+  .totals .box{width:210px;}
+  .totals .line{display:flex; justify-content:space-between; font-size:12px; color:var(--paper-muted); padding:3px 0;}
+  .totals .grand{display:flex; justify-content:space-between; font-weight:700; font-size:16px; color:var(--paper-text); border-top:1.5px solid var(--paper-text); margin-top:4px; padding-top:6px; font-family:'JetBrains Mono',monospace;}
+  .doc-terms{font-size:11px; color:var(--paper-muted); line-height:1.6; border-top:1px solid var(--line); padding-top:12px;}
+  .doc-terms b{color:var(--paper-text);}
+
+  .stamp{
+    position:absolute; top:96px; right:-6px;
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:12px;
+    letter-spacing:.08em; padding:7px 18px; border:2px solid; border-radius:6px;
+    transform:rotate(9deg); text-transform:uppercase; transition:all .3s ease;
+  }
+  .stamp.draft{color:#B7B0D6; border-color:#D9D4EE;}
+  .stamp.ready{color:var(--cyan); border-color:var(--cyan);}
+
+  .watermark{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:1;}
+  .watermark span{font-family:'Space Grotesk',sans-serif; font-size:56px; font-weight:600; color:rgba(36,31,61,0.06); transform:rotate(-28deg); white-space:nowrap;}
+
+  @media print{
+    body *{visibility:hidden;}
+    body::before{display:none;}
+    .doc, .doc *{visibility:visible;}
+    .doc-frame{background:none; padding:0; box-shadow:none;}
+    .doc{position:fixed; inset:0; width:100%; height:100%; aspect-ratio:auto; border-radius:0; padding:18mm 16mm;}
+    @page{size:A4; margin:0;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="brand" data-i18n="brand">Orçamento Rápido</span>
+  <div class="controls">
+    <div class="pillgroup" id="langGroup">
+      <button data-lang="pt" class="active">PT</button>
+      <button data-lang="en">EN</button>
+      <button data-lang="es">ES</button>
+    </div>
+    <div class="pillgroup" id="curGroup">
+      <button data-cur="BRL" class="active">R$</button>
+      <button data-cur="USD">$</button>
+      <button data-cur="EUR">€</button>
+      <button data-cur="GBP">£</button>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <h1 data-i18n="heroTitle">Monte um orçamento profissional em 2 minutos.</h1>
+  <p data-i18n="heroSub">Preencha os dados, veja o documento pronto ao lado e baixe em PDF.</p>
+</div>
+
+<main>
+  <!-- FORM -->
+  <section class="deck">
+    <h2 data-i18n="secTemplate">Modelo rápido</h2>
+    <fieldset>
+      <div class="field">
+        <select id="templateSelect">
+          <option value="">—</option>
+          <option value="dev">Desenvolvedor</option>
+          <option value="design">Designer</option>
+          <option value="foto">Fotógrafo</option>
+          <option value="consult">Consultor</option>
+        </select>
+      </div>
+    </fieldset>
+
+    <h2 data-i18n="sec1">Seus dados</h2>
+    <fieldset>
+      <div class="field">
+        <label data-i18n="lblFromName">Seu nome ou empresa</label>
+        <input id="fromName" data-i18n-ph="phFromName">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label data-i18n="lblEmail">E-mail</label>
+          <input id="fromEmail" data-i18n-ph="phEmail">
+        </div>
+        <div class="field">
+          <label data-i18n="lblPhone">Telefone (opcional)</label>
+          <input id="fromPhone" data-i18n-ph="phPhone">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label data-i18n="lblLogo">Logo (opcional)</label>
+          <input id="logoInput" type="file" accept="image/*">
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button class="rm" id="removeLogo" type="button" style="height:37px;">×</button>
+        </div>
+      </div>
+    </fieldset>
+
+    <h2 data-i18n="sec2">Dados do cliente</h2>
+    <fieldset>
+      <div class="row">
+        <div class="field">
+          <label data-i18n="lblToName">Nome do cliente</label>
+          <input id="toName" data-i18n-ph="phToName">
+        </div>
+        <div class="field">
+          <label data-i18n="lblToCompany">Empresa (opcional)</label>
+          <input id="toCompany" data-i18n-ph="phToCompany">
+        </div>
+      </div>
+    </fieldset>
+
+    <h2 data-i18n="sec3">Itens do orçamento</h2>
+    <fieldset>
+      <div id="items"></div>
+      <button class="add-item" id="addItem" type="button" data-i18n="addItem">+ Adicionar item</button>
+    </fieldset>
+
+    <h2 data-i18n="sec4">Condições</h2>
+    <fieldset>
+      <div class="row">
+        <div class="field">
+          <label data-i18n="lblPrazo">Prazo de entrega</label>
+          <input id="prazo" data-i18n-ph="phPrazo">
+        </div>
+        <div class="field">
+          <label data-i18n="lblValidade">Validade da proposta</label>
+          <input id="validade" data-i18n-ph="phValidade">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label data-i18n="lblDesconto">Desconto (%)</label>
+          <input id="desconto" type="number" min="0" max="100" value="0">
+        </div>
+        <div class="field">
+          <label data-i18n="lblTaxa">Taxa / imposto (%)</label>
+          <input id="taxa" type="number" min="0" max="100" value="0">
+        </div>
+      </div>
+      <div class="field">
+        <label data-i18n="lblPagamento">Forma de pagamento</label>
+        <input id="pagamento" data-i18n-ph="phPagamento">
+      </div>
+      <div class="field">
+        <label data-i18n="lblObs">Observações (opcional)</label>
+        <textarea id="obs"></textarea>
+      </div>
+    </fieldset>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="downloadFree" type="button" data-i18n="btnFree">Baixar PDF grátis (com marca d'água)</button>
+      <button class="btn btn-stamp" id="unlockBtn" type="button" data-i18n="btnUnlock">Ativar Pro 30 dias — R$ 1</button>
+      <p class="hint" data-i18n="proHint">Pro remove a marca d'água e vale por 30 dias em qualquer aparelho.</p>
+
+      <div class="field" style="margin-top:6px;">
+        <label data-i18n="lblLicenseEmail">Já pagaste? Confirma com o teu e-mail</label>
+        <div class="row" style="align-items:stretch;">
+          <input id="licenseEmail" type="email" data-i18n-ph="phLicenseEmail" style="flex:1;">
+          <button class="btn" id="checkLicense" type="button" style="background:#1F2937;color:#fff;width:110px;padding:10px;" data-i18n="btnCheckLicense">Verificar</button>
+        </div>
+      </div>
+      <p class="hint ok" id="unlockedHint" style="display:none;" data-i18n="unlockedMsg">Pro ativo até {date} ✓</p>
+      <p class="hint" id="licenseMsg" style="display:none;"></p>
+      <p class="hint" id="printHint" data-i18n="printHint">O botão abre a janela de impressão do navegador — escolha "Salvar como PDF".</p>
+      <div class="row" style="margin-top:4px;">
+        <button class="btn" id="shareWhats" type="button" style="background:#1F2937;color:#fff;flex:1;" data-i18n="btnWhats">Enviar por WhatsApp</button>
+        <button class="btn" id="shareEmail" type="button" style="background:#1F2937;color:#fff;flex:1;" data-i18n="btnEmail">Enviar por e-mail</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREVIEW -->
+  <section class="doc-wrap">
+    <div class="doc-frame" id="docFrame">
+      <div class="doc" id="doc">
+        <div class="watermark" id="watermark"><span data-i18n="sample">AMOSTRA</span></div>
+        <div class="stamp draft" id="stamp" data-i18n="draft">Rascunho</div>
+
+        <div class="doc-head">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <img id="pLogo" src="" alt="" style="display:none; max-height:44px; max-width:90px; object-fit:contain;">
+            <div>
+              <div class="from-name" id="pFromName">—</div>
+              <div class="from-contact" id="pFromContact">—</div>
+            </div>
+          </div>
+          <div class="meta">
+            <div class="num" id="pNum">ORÇ-0001</div>
+            <div id="pDate"></div>
+          </div>
+        </div>
+
+        <div class="doc-to">
+          <span data-i18n="preparedFor">Preparado para</span><br>
+          <span class="to-name" id="pToName">—</span>
+        </div>
+
+        <table>
+          <thead>
+            <tr><th data-i18n="thDesc">Descrição</th><th class="num" data-i18n="thQty">Qtd</th><th class="num" data-i18n="thValue">Valor</th></tr>
+          </thead>
+          <tbody id="pItems"></tbody>
+        </table>
+
+        <div class="totals">
+          <div class="box">
+            <div class="line" id="lineSub"><span data-i18n="subtotal">Subtotal</span><span id="pSub"></span></div>
+            <div class="line" id="lineDesc" style="display:none;"><span data-i18n="discount">Desconto</span><span id="pDesc"></span></div>
+            <div class="line" id="lineTax" style="display:none;"><span data-i18n="tax">Taxa</span><span id="pTax"></span></div>
+            <div class="grand"><span data-i18n="total">Total</span><span id="pTotal"></span></div>
+          </div>
+        </div>
+
+        <div class="doc-terms">
+          <div><b data-i18n="deadline">Prazo de entrega:</b> <span id="pPrazo">—</span></div>
+          <div><b data-i18n="validity">Validade da proposta:</b> <span id="pValidade">—</span></div>
+          <div><b data-i18n="payment">Pagamento:</b> <span id="pPagamento">—</span></div>
+          <div id="pObsWrap" style="margin-top:6px; display:none;"><b data-i18n="notes">Observações:</b> <span id="pObs"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ============ CONFIG ============
+// Link de cobrança do Binance Pay (ou outro). Cole aqui assim que criares.
+const BINANCE_PAY_LINK = "COLE_AQUI_SEU_LINK_BINANCE_PAY";
+
+// Supabase — usado só pra checar se um e-mail tem licença Pro ativa (30 dias).
+const SUPABASE_URL = "https://eetaetbljimkxnzmjjip.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVldGFldGJsamlta3huem1qamlwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ3MTQ4NzMsImV4cCI6MjEwMDI5MDg3M30.x2c1Iz4cTCUFOzB8AxaIz3BHxaAdg2TcGp2nrEctSmo";
+
+// ============ I18N ============
+const I18N = {
+  pt: {
+    brand:"Orçamento Rápido",
+    heroTitle:"Monte um orçamento profissional em 2 minutos.",
+    heroSub:"Preencha os dados, veja o documento pronto ao lado e baixe em PDF.",
+    secTemplate:"Modelo rápido", lblLogo:"Logo (opcional)",
+    btnWhats:"Enviar por WhatsApp", btnEmail:"Enviar por e-mail",
+    shareSubject:"Orçamento", shareIntro:"Olá! Segue o orçamento",
+    sec1:"Seus dados", sec2:"Dados do cliente", sec3:"Itens do orçamento", sec4:"Condições",
+    lblFromName:"Seu nome ou empresa", phFromName:"Ex: Ana Ferreira Design",
+    lblEmail:"E-mail", phEmail:"ana@email.com",
+    lblPhone:"Telefone (opcional)", phPhone:"(11) 99999-0000",
+    lblToName:"Nome do cliente", phToName:"Ex: João Silva",
+    lblToCompany:"Empresa (opcional)", phToCompany:"Ex: Loja Boa Vista",
+    addItem:"+ Adicionar item",
+    lblPrazo:"Prazo de entrega", phPrazo:"Ex: 10 dias úteis",
+    lblValidade:"Validade da proposta", phValidade:"Ex: 7 dias",
+    lblDesconto:"Desconto (%)", lblTaxa:"Taxa / imposto (%)",
+    lblPagamento:"Forma de pagamento", phPagamento:"Ex: 50% no início, 50% na entrega",
+    lblObs:"Observações (opcional)",
+    btnFree:"Baixar PDF grátis (com marca d'água)",
+    btnUnlock:"Ativar Pro 30 dias — R$ 1",
+    proHint:"Pro remove a marca d'água e vale por 30 dias em qualquer aparelho.",
+    lblLicenseEmail:"Já pagaste? Confirma com o teu e-mail",
+    phLicenseEmail:"seu@email.com",
+    btnCheckLicense:"Verificar",
+    licenseNotFound:"Ainda não encontramos esse pagamento. Aguarda alguns minutos e tenta de novo, ou confirma o e-mail usado no pagamento.",
+    licenseChecking:"A verificar...",
+    unlockedMsg:"Pro ativo até {date} ✓",
+    printHint:"O botão abre a janela de impressão do navegador — escolha \"Salvar como PDF\".",
+    sample:"AMOSTRA", draft:"Rascunho", ready:"Pronto p/ enviar",
+    preparedFor:"Preparado para",
+    thDesc:"Descrição", thQty:"Qtd", thValue:"Valor",
+    subtotal:"Subtotal", discount:"Desconto", tax:"Taxa", total:"Total",
+    deadline:"Prazo de entrega:", validity:"Validade da proposta:", payment:"Pagamento:", notes:"Observações:",
+    itemDesc:"Descrição", itemQty:"Qtd", itemPrice:"Valor un.",
+    placeholderName:"Seu nome ou empresa", placeholderContact:"seu@email.com", placeholderClient:"Nome do cliente",
+    stripeAlert:"Configure o link de pagamento (Stripe) antes de publicar este site — veja o comentário CONFIG no código."
+  },
+  en: {
+    brand:"Quick Quote",
+    heroTitle:"Build a professional quote in 2 minutes.",
+    heroSub:"Fill in the details, see the document update live, and download it as a PDF.",
+    secTemplate:"Quick template", lblLogo:"Logo (optional)",
+    btnWhats:"Send via WhatsApp", btnEmail:"Send via email",
+    shareSubject:"Quote", shareIntro:"Hi! Here is the quote",
+    sec1:"Your details", sec2:"Client details", sec3:"Quote items", sec4:"Terms",
+    lblFromName:"Your name or business", phFromName:"E.g. Ana Ferreira Design",
+    lblEmail:"Email", phEmail:"ana@email.com",
+    lblPhone:"Phone (optional)", phPhone:"+1 555 000 0000",
+    lblToName:"Client name", phToName:"E.g. John Smith",
+    lblToCompany:"Company (optional)", phToCompany:"E.g. Acme Inc.",
+    addItem:"+ Add item",
+    lblPrazo:"Delivery time", phPrazo:"E.g. 10 business days",
+    lblValidade:"Quote validity", phValidade:"E.g. 7 days",
+    lblDesconto:"Discount (%)", lblTaxa:"Tax (%)",
+    lblPagamento:"Payment terms", phPagamento:"E.g. 50% upfront, 50% on delivery",
+    lblObs:"Notes (optional)",
+    btnFree:"Download free PDF (watermarked)",
+    btnUnlock:"Activate Pro 30 days — $1",
+    proHint:"Pro removes the watermark and lasts 30 days on any device.",
+    lblLicenseEmail:"Already paid? Confirm with your email",
+    phLicenseEmail:"you@email.com",
+    btnCheckLicense:"Check",
+    licenseNotFound:"We haven't found that payment yet. Wait a few minutes and try again, or confirm the email used for payment.",
+    licenseChecking:"Checking...",
+    unlockedMsg:"Pro active until {date} ✓",
+    printHint:"This opens your browser's print dialog — choose \"Save as PDF\".",
+    sample:"SAMPLE", draft:"Draft", ready:"Ready to send",
+    preparedFor:"Prepared for",
+    thDesc:"Description", thQty:"Qty", thValue:"Amount",
+    subtotal:"Subtotal", discount:"Discount", tax:"Tax", total:"Total",
+    deadline:"Delivery time:", validity:"Quote validity:", payment:"Payment terms:", notes:"Notes:",
+    placeholderName:"Your name or business", placeholderContact:"you@email.com", placeholderClient:"Client name",
+    stripeAlert:"Set up the payment link (Stripe) before publishing this site — see the CONFIG comment in the code."
+  },
+  es: {
+    brand:"Presupuesto Rápido",
+    heroTitle:"Crea un presupuesto profesional en 2 minutos.",
+    heroSub:"Completa los datos, mira el documento en tiempo real y descárgalo en PDF.",
+    secTemplate:"Modelo rápido", lblLogo:"Logo (opcional)",
+    btnWhats:"Enviar por WhatsApp", btnEmail:"Enviar por correo",
+    shareSubject:"Presupuesto", shareIntro:"¡Hola! Aquí está el presupuesto",
+    sec1:"Tus datos", sec2:"Datos del cliente", sec3:"Ítems del presupuesto", sec4:"Condiciones",
+    lblFromName:"Tu nombre o empresa", phFromName:"Ej: Ana Ferreira Design",
+    lblEmail:"Correo", phEmail:"ana@email.com",
+    lblPhone:"Teléfono (opcional)", phPhone:"+34 600 000 000",
+    lblToName:"Nombre del cliente", phToName:"Ej: Juan Pérez",
+    lblToCompany:"Empresa (opcional)", phToCompany:"Ej: Tienda Central",
+    addItem:"+ Añadir ítem",
+    lblPrazo:"Plazo de entrega", phPrazo:"Ej: 10 días hábiles",
+    lblValidade:"Validez de la propuesta", phValidade:"Ej: 7 días",
+    lblDesconto:"Descuento (%)", lblTaxa:"Impuesto (%)",
+    lblPagamento:"Forma de pago", phPagamento:"Ej: 50% al inicio, 50% al finalizar",
+    lblObs:"Notas (opcional)",
+    btnFree:"Descargar PDF gratis (con marca de agua)",
+    btnUnlock:"Activar Pro 30 días — 1€",
+    proHint:"Pro elimina la marca de agua y dura 30 días en cualquier dispositivo.",
+    lblLicenseEmail:"¿Ya pagaste? Confirma con tu correo",
+    phLicenseEmail:"tu@email.com",
+    btnCheckLicense:"Verificar",
+    licenseNotFound:"Aún no encontramos ese pago. Espera unos minutos e intenta de nuevo, o confirma el correo usado en el pago.",
+    licenseChecking:"Verificando...",
+    unlockedMsg:"Pro activo hasta {date} ✓",
+    printHint:"Este botón abre el diálogo de impresión del navegador — elige \"Guardar como PDF\".",
+    sample:"MUESTRA", draft:"Borrador", ready:"Listo para enviar",
+    preparedFor:"Preparado para",
+    thDesc:"Descripción", thQty:"Cant.", thValue:"Importe",
+    subtotal:"Subtotal", discount:"Descuento", tax:"Impuesto", total:"Total",
+    deadline:"Plazo de entrega:", validity:"Validez de la propuesta:", payment:"Forma de pago:", notes:"Notas:",
+    placeholderName:"Tu nombre o empresa", placeholderContact:"tu@email.com", placeholderClient:"Nombre del cliente",
+    stripeAlert:"Configura el enlace de pago (Stripe) antes de publicar este sitio — mira el comentario CONFIG en el código."
+  }
+};
+
+const CURRENCIES = {
+  BRL:{locale:"pt-BR", code:"BRL", unlockPrice:"R$ 1"},
+  USD:{locale:"en-US", code:"USD", unlockPrice:"$1"},
+  EUR:{locale:"de-DE", code:"EUR", unlockPrice:"1€"},
+  GBP:{locale:"en-GB", code:"GBP", unlockPrice:"£1"}
+};
+
+let lang = "pt";
+let cur = "BRL";
+let items = [{desc:"", qty:1, price:0}];
+let logoData = localStorage.getItem("orcamento_logo") || "";
+
+const TEMPLATES = {
+  dev: [
+    {desc:"Desenvolvimento de funcionalidade", qty:1, price:0},
+    {desc:"Integração com API", qty:1, price:0},
+    {desc:"Testes e ajustes", qty:1, price:0}
+  ],
+  design: [
+    {desc:"Criação de identidade visual", qty:1, price:0},
+    {desc:"Peças para redes sociais", qty:5, price:0},
+    {desc:"Revisões", qty:2, price:0}
+  ],
+  foto: [
+    {desc:"Sessão de fotos (horas)", qty:2, price:0},
+    {desc:"Edição e tratamento de imagens", qty:1, price:0},
+    {desc:"Entrega em alta resolução", qty:1, price:0}
+  ],
+  consult: [
+    {desc:"Diagnóstico inicial", qty:1, price:0},
+    {desc:"Consultoria (horas)", qty:4, price:0},
+    {desc:"Relatório final", qty:1, price:0}
+  ]
+};
+
+const $ = id => document.getElementById(id);
+function t(key){ return I18N[lang][key] || I18N.pt[key] || key; }
+
+function money(n){
+  try{
+    return new Intl.NumberFormat(CURRENCIES[cur].locale, {style:"currency", currency:CURRENCIES[cur].code}).format(n);
+  }catch(e){ return n.toFixed(2); }
+}
+
+function applyI18n(){
+  document.documentElement.lang = lang === "pt" ? "pt-BR" : lang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{
+    el.placeholder = t(el.dataset.i18nPh);
+  });
+  $("unlockBtn").textContent = t("btnUnlock");
+  renderItemsForm();
+  renderPreview();
+}
+
+function renderItemsForm(){
+  const wrap = $("items");
+  wrap.innerHTML = "";
+  items.forEach((it,i)=>{
+    const row = document.createElement("div");
+    row.className = "item-row";
+    row.innerHTML = `
+      <div><label>${t("itemDesc")}</label><input data-i="${i}" data-f="desc" value="${it.desc.replace(/"/g,'&quot;')}"></div>
+      <div><label>${t("itemQty")}</label><input data-i="${i}" data-f="qty" type="number" min="0" value="${it.qty}"></div>
+      <div><label>${t("itemPrice")}</label><input data-i="${i}" data-f="price" type="number" min="0" step="0.01" value="${it.price}"></div>
+      <button class="rm" data-rm="${i}" type="button">×</button>
+    `;
+    wrap.appendChild(row);
+  });
+  wrap.querySelectorAll("input").forEach(inp=>{
+    inp.addEventListener("input", e=>{
+      const i = +e.target.dataset.i, f = e.target.dataset.f;
+      items[i][f] = f === "desc" ? e.target.value : (+e.target.value || 0);
+      renderPreview();
+    });
+  });
+  wrap.querySelectorAll("[data-rm]").forEach(btn=>{
+    btn.addEventListener("click", e=>{
+      items.splice(+e.target.dataset.rm, 1);
+      if (items.length === 0) items.push({desc:"", qty:1, price:0});
+      renderItemsForm();
+      renderPreview();
+    });
+  });
+}
+
+function renderPreview(){
+  const logoEl = $("pLogo");
+  if (logoData){ logoEl.src = logoData; logoEl.style.display = "block"; }
+  else { logoEl.style.display = "none"; }
+
+  $("pFromName").textContent = $("fromName").value || t("placeholderName");
+  const contact = [$("fromEmail").value, $("fromPhone").value].filter(Boolean).join(" · ");
+  $("pFromContact").textContent = contact || t("placeholderContact");
+  $("pToName").textContent = $("toName").value || t("placeholderClient");
+  if ($("toCompany").value) $("pToName").textContent += " — " + $("toCompany").value;
+
+  const rows = $("pItems");
+  rows.innerHTML = "";
+  let subtotal = 0;
+  items.forEach(it=>{
+    if (!it.desc && !it.price) return;
+    const line = it.qty * it.price;
+    subtotal += line;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${it.desc || "—"}</td><td class="num">${it.qty}</td><td class="num">${money(line)}</td>`;
+    rows.appendChild(tr);
+  });
+
+  const descPct = +$("desconto").value || 0;
+  const taxPct = +$("taxa").value || 0;
+  const descVal = subtotal * (descPct/100);
+  const taxVal = (subtotal - descVal) * (taxPct/100);
+  const total = subtotal - descVal + taxVal;
+
+  $("pSub").textContent = money(subtotal);
+  $("lineDesc").style.display = descPct > 0 ? "flex" : "none";
+  $("pDesc").textContent = "-" + money(descVal);
+  $("lineTax").style.display = taxPct > 0 ? "flex" : "none";
+  $("pTax").textContent = "+" + money(taxVal);
+  $("pTotal").textContent = money(total);
+
+  $("pPrazo").textContent = $("prazo").value || "—";
+  $("pValidade").textContent = $("validade").value || "—";
+  $("pPagamento").textContent = $("pagamento").value || "—";
+  const obs = $("obs").value;
+  $("pObsWrap").style.display = obs ? "block" : "none";
+  $("pObs").textContent = obs;
+
+  const ready = $("fromName").value && $("toName").value && total > 0;
+  const stamp = $("stamp");
+  stamp.textContent = ready ? t("ready") : t("draft");
+  stamp.className = "stamp " + (ready ? "ready" : "draft");
+  $("docFrame").classList.toggle("ready", ready);
+}
+
+// language / currency pills
+document.querySelectorAll("#langGroup button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll("#langGroup button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    lang = btn.dataset.lang;
+    applyI18n();
+  });
+});
+document.querySelectorAll("#curGroup button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll("#curGroup button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    cur = btn.dataset.cur;
+    applyI18n();
+  });
+});
+
+// sequential numbering: the number shown now is "reserved" for this document,
+// the counter only advances once the user actually downloads it.
+let currentNum = parseInt(localStorage.getItem("orcamento_counter") || "1", 10);
+function paintNum(){ $("pNum").textContent = "ORÇ-" + String(currentNum).padStart(4,"0"); }
+paintNum();
+$("pDate").textContent = new Date().toLocaleDateString();
+
+["fromName","fromEmail","fromPhone","toName","toCompany","prazo","validade","pagamento","obs","desconto","taxa"]
+  .forEach(id => $(id).addEventListener("input", renderPreview));
+
+$("addItem").addEventListener("click", ()=>{
+  items.push({desc:"", qty:1, price:0});
+  renderItemsForm();
+  renderPreview();
+});
+
+$("templateSelect").addEventListener("change", e=>{
+  const key = e.target.value;
+  if (key && TEMPLATES[key]){
+    items = TEMPLATES[key].map(x => ({...x}));
+    renderItemsForm();
+    renderPreview();
+  }
+});
+
+$("logoInput").addEventListener("change", e=>{
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    logoData = reader.result;
+    localStorage.setItem("orcamento_logo", logoData);
+    renderPreview();
+  };
+  reader.readAsDataURL(file);
+});
+$("removeLogo").addEventListener("click", ()=>{
+  logoData = "";
+  localStorage.removeItem("orcamento_logo");
+  $("logoInput").value = "";
+  renderPreview();
+});
+
+function buildShareText(){
+  const client = $("toName").value || "";
+  const total = $("pTotal").textContent;
+  return `${t("shareIntro")} ${$("pNum").textContent} — ${client}: ${total}`;
+}
+
+$("shareWhats").addEventListener("click", ()=>{
+  const text = encodeURIComponent(buildShareText());
+  window.open(`https://wa.me/?text=${text}`, "_blank");
+});
+$("shareEmail").addEventListener("click", ()=>{
+  const subject = encodeURIComponent(t("shareSubject") + " " + $("pNum").textContent);
+  const body = encodeURIComponent(buildShareText());
+  window.location.href = `mailto:?subject=${subject}&body=${body}`;
+});
+
+$("downloadFree").addEventListener("click", ()=>{
+  window.print();
+  currentNum += 1;
+  localStorage.setItem("orcamento_counter", String(currentNum));
+  paintNum();
+});
+
+function fmtExpiry(iso){
+  try{ return new Date(iso).toLocaleDateString(CURRENCIES[cur].locale); }
+  catch(e){ return iso; }
+}
+
+function setUnlocked(v, expiresAt){
+  if (v){
+    $("watermark").style.display = "none";
+    $("unlockedHint").textContent = t("unlockedMsg").replace("{date}", expiresAt ? fmtExpiry(expiresAt) : "");
+    $("unlockedHint").style.display = "block";
+    $("licenseMsg").style.display = "none";
+  }
+}
+
+async function checkLicense(email){
+  const msg = $("licenseMsg");
+  msg.style.display = "block";
+  msg.className = "hint";
+  msg.textContent = t("licenseChecking");
+  try{
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/check_orcamento_license`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify({ p_email: email })
+    });
+    const expiresAt = await res.json();
+    if (expiresAt){
+      localStorage.setItem("orcamento_license_email", email);
+      setUnlocked(true, expiresAt);
+    } else {
+      msg.className = "hint";
+      msg.style.color = "#FF6B5B";
+      msg.textContent = t("licenseNotFound");
+    }
+  }catch(e){
+    msg.style.color = "#FF6B5B";
+    msg.textContent = t("licenseNotFound");
+  }
+}
+
+$("checkLicense").addEventListener("click", ()=>{
+  const email = $("licenseEmail").value.trim();
+  if (!email) return;
+  checkLicense(email);
+});
+
+$("unlockBtn").addEventListener("click", ()=>{
+  if (!BINANCE_PAY_LINK || BINANCE_PAY_LINK.indexOf("COLE_AQUI") === 0){
+    alert(t("stripeAlert"));
+    return;
+  }
+  window.location.href = BINANCE_PAY_LINK;
+});
+
+// on load: if we already know the user's email from a previous check, re-verify silently
+const savedEmail = localStorage.getItem("orcamento_license_email");
+if (savedEmail){
+  $("licenseEmail").value = savedEmail;
+  checkLicense(savedEmail);
+}
+
+// restore saved freelancer profile
+try{
+  const saved = JSON.parse(localStorage.getItem("orcamento_profile") || "null");
+  if (saved){
+    $("fromName").value = saved.fromName || "";
+    $("fromEmail").value = saved.fromEmail || "";
+    $("fromPhone").value = saved.fromPhone || "";
+  }
+}catch(e){}
+["fromName","fromEmail","fromPhone"].forEach(id=>{
+  $(id).addEventListener("change", ()=>{
+    localStorage.setItem("orcamento_profile", JSON.stringify({
+      fromName:$("fromName").value, fromEmail:$("fromEmail").value, fromPhone:$("fromPhone").value
+    }));
+  });
+});
+
+applyI18n();
+</script>
+</body>
+</html>
